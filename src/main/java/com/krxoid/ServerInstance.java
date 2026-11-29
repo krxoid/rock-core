@@ -165,6 +165,21 @@ public final class ServerInstance {
                 attached = false;
 
                 startOutputReader(newProcess);
+                new Thread(() -> {
+                    try {
+                        int exitCode = newProcess.waitFor();
+                        if (exitCode!=0)
+                            System.err.println(
+                                "[" + name + "] Process" + getPid() + "unexpectedly exited with code: " + exitCode
+                            );
+                        else
+                            System.out.println(
+                                    "[" + name + "] Process successfully exited with code 0"
+                            );
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
 
             } catch (IOException e) {
 
