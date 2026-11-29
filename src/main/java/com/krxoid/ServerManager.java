@@ -705,77 +705,73 @@ public final class ServerManager {
     public void printStatus(String name)
             throws ServerManagerException {
 
-        ServerInstance server =
-                getInstance(name);
+        ServerInstance server = getInstance(name);
+        boolean running = server.isRunning();
 
-        System.out.println(
-                "\n===" +
-                        server.getName() +
-                        "===\n"
-        );
+        String pid = "-";
+        String ram = "-";
+        String cpu = "-";
 
-        System.out.println(
-                "Status: " +
-                        (server.isRunning()
-                                ? "running"
-                                : "stopped")
-        );
+        if (running) {
+            try {
+                pid = String.valueOf(server.getPid());
+                ram = formatSize(server.getRamUsage());
 
-        if (!server.isRunning()) {
-            return;
+                long previousCpuNanos = server.getCpuTime();
+                long sampleTimeMs = 250L;
+
+                Thread.sleep(sampleTimeMs);
+
+                long currentCpuNanos = server.getCpuTime();
+
+                cpu = String.format(
+                        "%.1f%%",
+                        calculateCpuUsage(
+                                previousCpuNanos,
+                                currentCpuNanos,
+                                sampleTimeMs
+                        )
+                );
+
+            } catch (ServerManagerException e) {
+                throw new ServerManagerException(
+                        "Failed to read server status.", e
+                );
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new ServerManagerException(
+                        "Status sampling interrupted.", e
+                );
+            }
         }
 
-        System.out.println(
-                "PID: " + server.getPid()
+        int width = 29;
+
+        String top = "┌─ " + name + " " +
+                "─".repeat(Math.max(0, width - name.length() - 3)) + "┐";
+
+        String plainStatus = running ? "● RUNNING" : "● STOPPED";
+
+        String coloredStatus = (running ? "\u001B[32m" : "\u001B[31m")
+                + plainStatus + "\u001B[0m";
+
+        System.out.printf(
+                "%s%n" +
+                        "│ %s%s│%n" +
+                        "│%29s│%n" +
+                        "│ PID     %-20s│%n" +
+                        "│ RAM     %-20s│%n" +
+                        "│ CPU     %-20s│%n" +
+                        "└%s┘%n",
+                top,
+                coloredStatus,
+                " ".repeat(width - plainStatus.length() - 1),
+                "",
+                pid,
+                ram,
+                cpu,
+                "─".repeat(width)
         );
-
-        try {
-
-            System.out.println(
-                    "RAM: " +
-                            formatSize(
-                                    server.getRamUsage()
-                            )
-            );
-
-            long previousCpuNanos =
-                    server.getCpuTime();
-
-            long sampleTimeMs = 250L;
-
-            Thread.sleep(sampleTimeMs);
-
-            long currentCpuNanos =
-                    server.getCpuTime();
-
-            double cpu =
-                    calculateCpuUsage(
-                            previousCpuNanos,
-                            currentCpuNanos,
-                            sampleTimeMs
-                    );
-
-            System.out.printf(
-                    "CPU: %.1f%%%n",
-                    cpu
-            );
-
-        } catch (ServerManagerException e) {
-
-            throw new ServerManagerException(
-                    "Failed to read server status.",
-                    e
-            );
-
-        } catch (InterruptedException e) {
-
-            Thread.currentThread().interrupt();
-
-            throw new ServerManagerException(
-                    "Status sampling interrupted.",
-                    e
-            );
-        }
     }
 
     public double calculateCpuUsage(
