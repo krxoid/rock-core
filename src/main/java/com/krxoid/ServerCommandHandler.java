@@ -899,9 +899,7 @@ public final class ServerCommandHandler {
             );
 
             System.out.println(
-                    "Server '" +
-                            name +
-                            "' started."
+                    "[" + name + "] Server Process started"
             );
 
             return 0;
@@ -919,12 +917,6 @@ public final class ServerCommandHandler {
 
             serverManager.stopServer(
                     name
-            );
-
-            System.out.println(
-                    "Server '" +
-                            name +
-                            "' stopped."
             );
 
             return 0;
