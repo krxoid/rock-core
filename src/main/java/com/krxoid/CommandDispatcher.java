@@ -459,7 +459,7 @@ public final class CommandDispatcher implements AutoCloseable {
         );
     }
 
-    private int doctor() {
+    private void doctor() {
         int passed = 0;
         int failed = 0;
 
@@ -506,7 +506,6 @@ public final class CommandDispatcher implements AutoCloseable {
         System.out.printf("%n%d checks passed, %d failed.%n",
                 passed, failed);
 
-        return failed == 0 ? 0 : 1;
     }
 
     private String[] parseArguments(String input) {
