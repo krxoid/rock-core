@@ -348,16 +348,18 @@ Native Debian and Fedora packages are currently not maintained.
 
 ### Docker 
 
-You can also build rock core with docker:
+You can also use rock core with docker.
 
+
+Build and start it:
 ```bash
-docker build -t rock-core .
+docker compose up -d --build
 ```
 
-Run it:
+Attach to it:
 
 ```bash
-docker run -it --rm rock-core
+docker compose run --rm rock-core
 ```
 
 ## Updating Rock Core

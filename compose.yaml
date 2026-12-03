@@ -1,0 +1,25 @@
+services:
+  rock-core:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: rock-core
+    image: rock-core:latest
+    stdin_open: true
+    tty: true
+    volumes:
+      - rock-data:/root/.local/share/rock-core
+    restart: unless-stopped
+
+  rock-schedule:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: rock-schedule
+    image: rock-schedule:latest
+    volumes:
+      - rock-data:/root/.local/share/rock-core
+    restart: unless-stopped
+
+volumes:
+  rock-data:
