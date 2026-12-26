@@ -170,7 +170,7 @@ public final class ServerInstance {
                         int exitCode = newProcess.waitFor();
                         if (exitCode!=0)
                             System.err.println(
-                                "[" + name + "] Process" + getPid() + "unexpectedly exited with code: " + exitCode
+                                "[" + name + "] Process " + getPid() + " unexpectedly exited with code: " + exitCode
                             );
                         else
                             System.out.println(
