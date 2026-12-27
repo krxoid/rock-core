@@ -4,8 +4,6 @@ A command-line management tool for Minecraft Bedrock Dedicated Server instances,
 
 Rock Core provides a unified interface for creating, configuring, running, updating, and managing multiple Bedrock Dedicated Server instances. The project is designed around a CLI-first architecture, explicit command dispatch, isolated server state, and native Linux packaging.
 
-A graphical interface is currently in development using Qt.
-
 ## Features
 
 * Interactive command shell
