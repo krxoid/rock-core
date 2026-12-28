@@ -14,6 +14,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Stream;
 
+import static com.krxoid.ServerCommandHandler.printError;
+
 public final class ServerManager {
 
     public static final Path ROOT =
@@ -581,6 +583,9 @@ public final class ServerManager {
             );
         }
 
+        ServerInstance server =
+                instances.get(name);
+
         Path backupDirectory =
                 UPDATE_BACKUPS_DIR.resolve(name);
 
@@ -613,9 +618,13 @@ public final class ServerManager {
             }
 
             /*
-             * The live server is now safely backed up.
+             * Stop the server if it's running.
              * Remove its directory and its in-memory instance.
              */
+            if(server.isRunning()) {
+                server.stop();
+            }
+
             deleteDirectory(serverDirectory);
             instances.remove(name);
 
