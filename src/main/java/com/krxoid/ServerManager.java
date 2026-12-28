@@ -14,8 +14,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Stream;
 
-import static com.krxoid.ServerCommandHandler.printError;
-
 public final class ServerManager {
 
     public static final Path ROOT =
@@ -1623,7 +1621,9 @@ public final class ServerManager {
     }
 
     public void renameServer(String name, String newName)
-            throws ServerManagerException{
+            throws ServerManagerException, IOException {
+
+        ServerInstance instance = instances.get(name);
 
         try {
             Files.move(SERVERS_DIR.resolve(name), SERVERS_DIR.resolve(newName));
@@ -1635,11 +1635,29 @@ public final class ServerManager {
             );
         }
 
-        ServerInstance instance = getInstance(name);
-        instances.remove(name);
+        if (instance.isRunning())
+            instance.stop();
 
-        instance.setName(newName);
-        instances.put(newName, instance);
+        try {
+            instances.remove(name);
+            instances.put(
+                    newName,
+                    new ServerInstance(
+                            newName,
+                            instance.getVersion(),
+                            SERVERS_DIR.resolve(newName),
+                            lineReader
+                    )
+            );
+        } catch (IOException e) {
+            throw new IOException(
+                    "Could not create logs file for '" +
+                            name +
+                            "'",
+                    e
+            );
+        }
+
     }
 
     public List<String> getLogs(String name, int count)

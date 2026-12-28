@@ -1885,6 +1885,12 @@ public final class ServerCommandHandler {
 
             printError(e);
             return 1;
+
+        } catch (IOException e) {
+
+            System.err.println(e.getMessage());
+            return 1;
+
         }
     }
 
