@@ -964,36 +964,22 @@ public final class ServerManager {
             Path source
     ) throws ServerManagerException {
 
-        Path configDirectory =
-                getServerDirectory(name).resolve("config");
+        Path configFile = getServerDirectory(name).resolve("server.properties");
 
-        try (Stream<Path> files = Files.walk(source)) {
+        try {
 
-            for (Path file : files.toList()) {
+            if(configFile.toFile().exists())
+                Files.delete(configFile);
 
-                Path target =
-                        configDirectory.resolve(
-                                source.relativize(file)
-                        );
-
-                if (Files.isDirectory(file)) {
-                    Files.createDirectories(target);
-                } else {
-                    Files.copy(
-                            file,
-                            target,
-                            StandardCopyOption.REPLACE_EXISTING
-                    );
-                }
-            }
+            Files.copy(source, configFile);
 
         } catch (IOException e) {
-            throw new ServerManagerException(
-                    "Could not import config: " +
-                            e.getMessage(),
+            throw new ServerManagerException("Could not import config: " +
+                    e.getMessage(),
                     e
             );
         }
+
     }
 
     private String getWorldName(Path source) throws ServerManagerException {
@@ -1940,7 +1926,7 @@ public final class ServerManager {
         }
     }
 
-    protected String getVariable(
+    String getVariable(
             String name,
             String variable
     ) throws IOException {
