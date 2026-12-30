@@ -543,7 +543,7 @@ public final class ServerManager {
                     directory.resolve("worlds")
             );
 
-            loadServers();
+            getInstance(name);
 
             return directory;
 
@@ -700,7 +700,7 @@ public final class ServerManager {
                     source,
                     SERVERS_DIR.resolve(cloneName)
             );
-            loadServers();
+            getInstance(cloneName);
         } catch (IOException e) {
             throw new ServerManagerException(
                     "Could not copy server '" + name + "' \n" +
