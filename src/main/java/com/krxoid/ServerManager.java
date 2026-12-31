@@ -966,15 +966,45 @@ public final class ServerManager {
     ) throws ServerManagerException {
 
         Path configFile = getServerDirectory(name).resolve("server.properties");
+        Path configBackup = getServerDirectory(name).resolve("server.properties.bak");
 
         try {
 
             if(configFile.toFile().exists())
-                Files.delete(configFile);
+                Files.move(
+                        configFile,
+                        configBackup,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+
+        } catch (IOException e) {
+            throw new ServerManagerException("Could not backup config: " +
+                    e.getMessage(),
+                    e
+            );
+        }
+
+        try {
 
             Files.copy(source, configFile);
 
         } catch (IOException e) {
+            try {
+                Files.move(
+                        configBackup,
+                        configFile,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+            } catch (IOException ex) {
+                throw new ServerManagerException("Could not import config; Could not roll back old config: " +
+                        ex.getMessage() + "\n" +
+                        "Old config is intact at '" + configBackup.toAbsolutePath() + "'",
+                        ex
+                );
+            }
+
             throw new ServerManagerException("Could not import config: " +
                     e.getMessage(),
                     e
