@@ -597,6 +597,15 @@ public final class ServerManager {
                 deleteDirectory(backupDirectory);
             }
 
+            /*
+             * Stop the server if it's running.
+             * Remove its directory and its in-memory instance.
+             */
+            if(server.isRunning()) {
+                server.stop();
+            }
+
+
             copyDirectory(
                     serverDirectory,
                     backupDirectory
@@ -613,14 +622,6 @@ public final class ServerManager {
                 throw new ServerManagerException(
                         "Update backup is missing the worlds directory."
                 );
-            }
-
-            /*
-             * Stop the server if it's running.
-             * Remove its directory and its in-memory instance.
-             */
-            if(server.isRunning()) {
-                server.stop();
             }
 
             deleteDirectory(serverDirectory);
