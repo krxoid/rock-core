@@ -1870,6 +1870,11 @@ public final class ServerCommandHandler {
         String name = args[0];
         String newName = args[1];
 
+        if(serverManager.containsInstance(newName)) {
+            System.err.println("Could not rename server: Server '" + newName + "' already exists");
+            return 1;
+        }
+
         try {
 
             serverManager.renameServer(

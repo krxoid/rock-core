@@ -95,6 +95,10 @@ public final class ServerManager {
             return serverInstance.isRunning();
     }
 
+    public boolean containsInstance(String name) {
+        return instances.containsKey(name);
+    }
+
     public List<ServerInstance> getRunningServers() {
         return instances.values()
                 .stream()
